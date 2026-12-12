@@ -6,7 +6,7 @@ def run(data):
     out=[]
     for a in data['actions']:
         u=urlsplit(a['url']); action=a['action']; ok=u.scheme=='https' and u.hostname in hosts and not u.username and not u.password and action in allowed
-        out.append({'id':a['id'],'status':'denied' if not ok else 'approval_required' if action in gated and not a.get('approved',False) else 'allowed'})
+        out.append({'id':a['id'],'status':'denied' if not ok else 'approval_required' if action in gated and a.get('approved',False) is not True else 'allowed'})
     return out
 
 if __name__ == '__main__':
