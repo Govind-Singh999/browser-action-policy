@@ -5,7 +5,15 @@ def run(data):
     hosts={h.casefold() for h in data.get('allowed_hosts',[])}; allowed={'navigate','read','click','type','submit','download'}; gated={'click','type','submit','download'}
     out=[]
     for a in data['actions']:
-        u=urlsplit(a['url']); action=a['action']; ok=u.scheme=='https' and u.hostname in hosts and not u.username and not u.password and action in allowed
+        action=a['action']; raw=a['url']; ok=False
+        if isinstance(raw,str) and not any(ord(c)<=32 or ord(c)==127 or c=='\\' for c in raw):
+            try:
+                u=urlsplit(raw)
+                port=u.port  # Validate explicit port syntax and range.
+                ok=(u.scheme=='https' and u.hostname in hosts and u.username is None
+                    and u.password is None and not u.netloc.endswith(':') and action in allowed)
+            except ValueError:
+                pass
         out.append({'id':a['id'],'status':'denied' if not ok else 'approval_required' if action in gated and a.get('approved',False) is not True else 'allowed'})
     return out
 
